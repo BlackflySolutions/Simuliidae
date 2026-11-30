@@ -5,10 +5,8 @@
 #
 
 # https://www.drupal.org/docs/system-requirements/php-requirements
-# create as a "base" that doesn't include the drupal code
-FROM php:8.5-apache-trixie AS drupal-base
-# Copy the extension installer script into your container
-COPY --from=mlocati/php-extension-installer /usr/bin/install-php-extensions /usr/local/bin/
+FROM php:8.5-apache-trixie
+
 # install the PHP extensions we need
 RUN set -eux; \
 	\
@@ -28,11 +26,6 @@ RUN set -eux; \
 		libpq-dev \
 		libwebp-dev \
 		libzip-dev \
-		libxml2-dev \
-		libmagickwand-dev \
-		libicu-dev \
-		libkrb5-dev \
-		libmcrypt-dev \
 	; \
 	\
 	docker-php-ext-configure gd \
@@ -47,19 +40,8 @@ RUN set -eux; \
 		pdo_mysql \
 		pdo_pgsql \
 		zip \
-		mysqli \
-		soap \
-		sockets \
-		intl \
-		bcmath \
-		gettext \
 	; \
 	\
-	pecl install -o imagick && docker-php-ext-enable imagick; \
-	pecl install -o redis && docker-php-ext-enable redis; \
-	pecl install -o apcu && docker-php-ext-enable apcu; \
-	install-php-extensions imap; \
-	docker-php-ext-install exif; \
 # reset apt-mark's "manual" list so that "purge --auto-remove" will remove all build dependencies
 	apt-mark auto '.*' > /dev/null; \
 	apt-mark manual $savedAptMark; \
@@ -83,19 +65,17 @@ RUN { \
 		echo 'opcache.revalidate_freq=60'; \
 	} > /usr/local/etc/php/conf.d/opcache-recommended.ini
 
-FROM drupal-base
-COPY --from=composer:2 /usr/bin/composer /usr/local/bin/
-
 # https://www.drupal.org/node/3298550
 # Drupal now recommends sites enable PHP output buffering by default, if PHP is run as a server module
 # e.g. with Apache's mod_php
 RUN { \
-      echo 'output_buffering=true'; \
-      } > /usr/local/etc/php/conf.d/docker-php-drupal-recommended.ini
+		echo 'output_buffering=true'; \
+	} > /usr/local/etc/php/conf.d/docker-php-drupal-recommended.ini
 
+COPY --from=composer:2 /usr/bin/composer /usr/local/bin/
 
-# 2026-11-18: https://www.drupal.org/project/drupal/releases/11.4.13
-ENV DRUPAL_VERSION 11.4.13
+# 2026-11-25: https://www.drupal.org/project/drupal/releases/11.4.14
+ENV DRUPAL_VERSION 11.4.14
 
 # https://github.com/docker-library/drupal/pull/259
 # https://github.com/moby/buildkit/issues/4503
