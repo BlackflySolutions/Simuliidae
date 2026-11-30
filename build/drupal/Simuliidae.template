@@ -147,7 +147,7 @@ RUN composer require --no-update drush/drush:12.x --dev
 {{ ) end -}}
 RUN echo "Building with Drupal version $DRUPAL_VERSION"
 RUN composer require --no-update drupal/core:${DRUPAL_VERSION} --update-with-all-dependencies
-RUN composer update 
+RUN composer update --no-blocking
 #	chown -R drupal:www-data web/sites web/modules web/themes; 
 {{ ) end -}}
 FROM admin-build-cms AS admin-build-crm
@@ -169,7 +169,7 @@ RUN \
   composer config --no-plugins allow-plugins.civicrm/civicrm-asset-plugin true; \
   composer config --no-plugins allow-plugins.civicrm/composer-downloads-plugin true; \
   composer config --no-plugins allow-plugins.civicrm/composer-compile-plugin true; \
-  composer update;
+  composer update --no-blocking;
 {{ ) end -}}
 FROM vhttp-base AS vhttp-cms
 {{ if env.version | startswith("7") then ( -}}
