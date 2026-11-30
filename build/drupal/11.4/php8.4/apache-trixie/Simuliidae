@@ -113,7 +113,7 @@ RUN composer config --no-plugins allow-plugins.cweagans/composer-patches true
 RUN composer require --no-update drush/drush --dev
 RUN echo "Building with Drupal version $DRUPAL_VERSION"
 RUN composer require --no-update drupal/core:${DRUPAL_VERSION} --update-with-all-dependencies
-RUN composer update 
+RUN composer update --no-blocking
 #	chown -R drupal:www-data web/sites web/modules web/themes; 
 FROM admin-build-cms AS admin-build-crm
 ENV CIVICRM_VERSION=6.20.1
@@ -128,7 +128,7 @@ RUN \
   composer config --no-plugins allow-plugins.civicrm/civicrm-asset-plugin true; \
   composer config --no-plugins allow-plugins.civicrm/composer-downloads-plugin true; \
   composer config --no-plugins allow-plugins.civicrm/composer-compile-plugin true; \
-  composer update;
+  composer update --no-blocking;
 FROM vhttp-base AS vhttp-cms
 COPY --from=admin-build-cms /var/www/drupal .
 FROM vhttp-base AS vhttp-crm
