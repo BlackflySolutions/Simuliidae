@@ -1,0 +1,32 @@
+version: "3.8"
+
+services:
+  umami:
+    image: blackflysolutions/umami-analytics:latest
+    environment:
+      DATABASE_URL: postgresql://umami:{VSITE_UMAMI_DBPASSWD}@umamidb:5432/umami
+      APP_SECRET: {VSITE_UMAMI_SECRET}
+    ports:
+      - "3001:3000"
+    deploy:
+      labels:
+        umami.domain: "{VSITE_DOMAIN}"
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+  umamidb:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: umami
+      POSTGRES_USER: umami
+      POSTGRES_PASSWORD: {VSITE_UMAMI_DBPASSWD}
+    volumes:
+      - umami_db_data:/var/lib/postgresql/data
+    deploy:
+      replicas: 1
+      restart_policy:
+        condition: on-failure
+
+volumes:
+  umami_db_data:
